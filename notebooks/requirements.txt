@@ -1,0 +1,5 @@
+jupyterlab
+ipykernel
+scikit-learn
+matplotlib
+-r ../backend/requirements.txt
