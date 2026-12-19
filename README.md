@@ -47,5 +47,5 @@ Dans VS Code, ouvrir le même notebook et choisir `.venv\Scripts\python.exe`
 comme noyau. Le premier entraînement MobileNetV2 télécharge les poids ImageNet.
 
 PyTorch avec CUDA 12.8 permet d'utiliser le GPU directement sous Windows.
-Le découpage stratifié, avec graine 42, contient 1 769 images d'entraînement,
-379 de validation et 379 de test. Les manifestes sont écrits dans `data/`.
+Le découpage stratifié, avec graine 42, contient 1 765 images d'entraînement,
+378 de validation et 378 de test, après déduplication. Les trois images ayant des étiquettes contradictoires sont exclues. Les manifestes sont écrits dans `data/`.
