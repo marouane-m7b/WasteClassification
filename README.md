@@ -49,3 +49,30 @@ comme noyau. Le premier entraînement MobileNetV2 télécharge les poids ImageNe
 PyTorch avec CUDA 12.8 permet d'utiliser le GPU directement sous Windows.
 Le découpage stratifié, avec graine 42, contient 1 765 images d'entraînement,
 378 de validation et 378 de test, après déduplication. Les trois images ayant des étiquettes contradictoires sont exclues. Les manifestes sont écrits dans `data/`.
+
+## Première expérience — résultats de référence
+
+TrashNet contient 2 527 fichiers image. Après déduplication et exclusion des
+images aux étiquettes contradictoires, l'expérience utilise 2 521 images,
+réparties en six classes. La graine 42 fixe les manifestes stratifiés :
+1 765 images d'entraînement, 378 de validation et 378 de test.
+
+Les deux modèles ont été entraînés pendant 8 époques chacun. Le CNN part de
+poids aléatoires. MobileNetV2 utilise des poids ImageNet avec son extracteur de
+caractéristiques gelé. Le meilleur checkpoint de chaque modèle a été choisi
+selon le Macro F1 de validation.
+
+| Modèle | Macro F1 validation | Exactitude test | Macro F1 test |
+| --- | ---: | ---: | ---: |
+| CNN | 51,71 % | 59,52 % | 51,38 % |
+| MobileNetV2 | 82,72 % | 87,04 % | 84,23 % |
+
+MobileNetV2 a correctement classé 329 images sur 378. Dans la classe « autres
+déchets » (trash), il en a retrouvé 11 sur 21 (rappel de 52,38 %). Neuf photos de
+verre ont été classées comme plastique. Le carton et le papier ont été confondus
+12 fois au total. La validation permet de sélectionner la prochaine expérience.
+Le test TrashNet a déjà été consulté et sert de comparaison sur le même jeu.
+
+Les sorties de référence se trouvent dans `results/comparison.csv`,
+`results/confusion_matrix.png` et `models/best_model.pth`. La copie locale
+`data/entrainement_evaluation-completed.ipynb` conserve les sorties du notebook.
