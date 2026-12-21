@@ -76,3 +76,25 @@ Le test TrashNet a déjà été consulté et sert de comparaison sur le même je
 Les sorties de référence se trouvent dans `results/comparison.csv`,
 `results/confusion_matrix.png` et `models/best_model.pth`. La copie locale
 `data/entrainement_evaluation-completed.ipynb` conserve les sorties du notebook.
+
+## Deuxième expérience — pondération et réglage fin
+
+Relancer `notebooks/entrainement_evaluation.ipynb` avec le même noyau et les
+mêmes manifestes. Le notebook compare quatre variantes sur la validation :
+
+1. CNN de référence, 8 époques.
+2. MobileNetV2 avec extracteur gelé, 8 époques.
+3. MobileNetV2 gelé avec pondération inverse de la racine des effectifs de
+   chaque classe du jeu d'entraînement, 8 époques.
+4. Réglage fin des trois derniers blocs convolutifs et de la projection finale
+   à partir du meilleur checkpoint pondéré, jusqu'à 5 époques à un taux
+   d'apprentissage de 0,0001. La normalisation par lots reste gelée.
+
+Le Macro F1 de validation sélectionne la variante. La comparaison inclut la
+précision, le rappel et le F1 de la classe `trash`. Le notebook calcule ensuite
+les métriques de test pour la variante sélectionnée.
+
+Le nouveau modèle est écrit dans `models/experiment_best_model.pth`.
+Les métriques de validation, le résultat de test et la matrice de confusion
+sont écrits dans `results/experiments/`. Les fichiers de référence de la
+première expérience restent disponibles pour le rapport.
