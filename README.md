@@ -144,3 +144,12 @@ verre sont classées comme plastique, contre 9 au premier essai.
 Les fichiers dans `results/experiments/` contiennent la comparaison, la matrice
 de confusion et les métriques du test par classe. Le checkpoint retenu a été
 rechargé et a reproduit 334 prédictions correctes sur les 378 images de test.
+
+### Moyenne des prédictions sur deux orientations
+
+L'API moyenne les probabilités de l'image et de son reflet horizontal sans
+réentraîner le modèle. Avec le même checkpoint, cette variante passe de
+88,36 % à 89,15 % d'exactitude en validation et de 88,36 % à 89,68 % sur le
+jeu de test déjà utilisé. Elle reconnaît 339 images sur 378, avec un Macro F1
+test de 88,62 %. Les métriques de cette méthode sont consignées séparément
+dans `results/experiments/test_inference_metrics.csv`.

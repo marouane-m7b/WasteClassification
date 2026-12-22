@@ -2,10 +2,9 @@ from contextlib import asynccontextmanager
 from time import perf_counter
 from typing import Annotated
 
-import torch
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 
-from .model import load_model
+from .model import load_model, predict_probabilities
 from .preprocessing import prepare_image
 
 
@@ -45,8 +44,7 @@ def predict(request: Request, file: Annotated[UploadFile, File()]):
         raise HTTPException(status_code=422, detail=str(error)) from error
 
     classes = request.app.state.model_info["classes"]
-    with torch.inference_mode():
-        probabilities = request.app.state.model(image).softmax(dim=1).squeeze(0).tolist()
+    probabilities = predict_probabilities(request.app.state.model, image).squeeze(0).tolist()
     distribution = sorted(
         ({"class": label, "probability": probability}
          for label, probability in zip(classes, probabilities, strict=True)),

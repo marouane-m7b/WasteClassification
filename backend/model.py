@@ -51,7 +51,7 @@ def load_model():
 
     variant = checkpoint.get("variant", architecture)
     metrics = {}
-    metrics_file = ROOT / "results" / "experiments" / "test_metrics.csv"
+    metrics_file = ROOT / "results" / "experiments" / "test_inference_metrics.csv"
     if path.resolve() == DEFAULT_CHECKPOINT.resolve() and metrics_file.is_file():
         with metrics_file.open(encoding="utf-8", newline="") as stream:
             row = next(csv.DictReader(stream), {})
@@ -63,6 +63,7 @@ def load_model():
         "architecture": architecture,
         "variant": variant,
         "classes": classes,
+        "inference": "horizontal_flip_average",
         "image_size": IMAGE_SIZE,
         "preprocessing": PREPROCESSING,
         "metrics": metrics,
@@ -70,3 +71,10 @@ def load_model():
         "disclosure": "Cette prédiction est générée par un modèle d'intelligence artificielle.",
     }
     return network, info
+
+
+@torch.inference_mode()
+def predict_probabilities(network, inputs):
+    """Average probabilities from the image and its horizontal reflection."""
+    original, mirrored = network(torch.cat((inputs, inputs.flip(-1)))).softmax(1).chunk(2)
+    return (original + mirrored) / 2
