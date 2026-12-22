@@ -98,3 +98,23 @@ Le nouveau modèle est écrit dans `models/experiment_best_model.pth`.
 Les métriques de validation, le résultat de test et la matrice de confusion
 sont écrits dans `results/experiments/`. Les fichiers de référence de la
 première expérience restent disponibles pour le rapport.
+
+### Résultat de la deuxième expérience
+
+Le meilleur Macro F1 de validation est obtenu par **MobileNetV2 avec pondération
+et réglage fin** (86,94 %). Le modèle retenu est
+`models/experiment_best_model.pth`.
+
+| Modèle | Macro F1 validation | Exactitude test | Macro F1 test | Rappel trash test |
+| --- | ---: | ---: | ---: | ---: |
+| MobileNetV2 de référence | 82,72 % | 87,04 % | 84,23 % | 52,38 % |
+| MobileNetV2 pondéré et affiné | 86,94 % | 88,36 % | 86,91 % | 80,95 % |
+
+Le nouveau modèle reconnaît 17 des 21 images de la classe `trash`, contre 11
+au premier essai. Sur ses 24 prédictions `trash`, 17 sont correctes (70,83 %
+de précision). La confusion verre → plastique persiste : 10 des 75 images de
+verre sont classées comme plastique, contre 9 au premier essai.
+
+Les fichiers dans `results/experiments/` contiennent la comparaison, la matrice
+de confusion et les métriques du test par classe. Le checkpoint retenu a été
+rechargé et a reproduit 334 prédictions correctes sur les 378 images de test.

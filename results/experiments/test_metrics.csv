@@ -1,0 +1,2 @@
+variant,test_accuracy,test_macro_f1,test_trash_precision,test_trash_recall,test_trash_f1
+mobilenet_v2_fine_tuned,0.8835978835978836,0.8690901614867238,0.7083333333333334,0.8095238095238095,0.7555555555555555
