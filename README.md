@@ -2,25 +2,51 @@
 
 Projet intégrateur de Deep Learning. L'application classera une photo contenant un seul déchet dans l'une des six catégories de TrashNet : verre, papier, carton, plastique, métal ou autres déchets.
 
-## Démarrer l'API
+## Démarrer l’application
 
-Depuis la racine du projet sous Windows PowerShell :
+Depuis la racine du projet sous Windows PowerShell. Si l’environnement existe
+déjà, passez directement au lancement des deux services :
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt -r interface/requirements.txt
+```
+
+Dans le premier terminal, démarrez FastAPI :
+
+```powershell
 .\.venv\Scripts\python.exe -m uvicorn backend.app:app
 ```
 
-- État de l'API : http://127.0.0.1:8000/health
-- Documentation interactive : http://127.0.0.1:8000/docs
+Dans un second terminal, démarrez Streamlit :
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run interface/main.py
+```
+
+Ouvrez l’interface sur http://localhost:8501 ou consultez Swagger sur
+http://127.0.0.1:8000/docs. L’API expose `GET /health`, `GET /model-info`
+et `POST /predict` (formulaire multipart avec le champ `file`).
+
+Le serveur charge une fois `models/experiment_best_model.pth`. Si le modèle
+n’est pas encore disponible, exécutez le notebook d’entraînement. La variable
+`WASTE_MODEL_PATH` permet de choisir un autre checkpoint et `WASTE_API_URL`
+de configurer l’adresse utilisée par Streamlit. Le modèle tourne sur CPU pour
+la démonstration. L’historique et les avis restent en mémoire pendant la
+session Streamlit et peuvent être exportés en CSV.
+
+Pour tester l’API depuis l’environnement du notebook :
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
 
 ## Étapes du projet
 
 1. Télécharger [TrashNet](https://github.com/garythung/trashnet) dans `data/` et préparer les jeux d'entraînement, de validation et de test.
 2. Comparer un CNN de référence et MobileNetV2 sur le même jeu de test. Exporter le meilleur modèle dans `models/best_model.pth` et consigner les métriques dans `results/`.
-3. Ajouter `GET /model-info` et `POST /predict`, puis tester les prédictions et les erreurs de validation.
-4. Développer l'interface Streamlit avec aperçu, trois meilleures classes, graphique, durée, historique, export CSV et retour utilisateur.
+3. Servir le modèle avec FastAPI et tester les prédictions et les erreurs de validation.
+4. Utiliser l'interface Streamlit avec aperçu, trois meilleures classes, graphique, durée, historique, export CSV et retour utilisateur.
 5. Préparer le rapport, la présentation et la vidéo de démonstration.
 
 Les données et poids du modèle sont ignorés par Git. Inclure le modèle sauvegardé dans le dossier de remise.
