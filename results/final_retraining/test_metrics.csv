@@ -1,0 +1,2 @@
+variant,test_accuracy,test_macro_f1,test_trash_precision,test_trash_recall,test_trash_f1
+geometric_color,0.9206349206349206,0.913043989043989,0.8947368421052632,0.8095238095238095,0.85

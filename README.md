@@ -28,7 +28,7 @@ Ouvrez l’interface sur http://localhost:8501 ou consultez Swagger sur
 http://127.0.0.1:8000/docs. L’API expose `GET /health`, `GET /model-info`
 et `POST /predict` (formulaire multipart avec le champ `file`).
 
-Le serveur charge une fois `models/experiment_best_model.pth`. Si le modèle
+Le serveur charge une fois le modèle final `models/best_model.pth`. Si le modèle
 n’est pas encore disponible, exécutez le notebook d’entraînement. La variable
 `WASTE_MODEL_PATH` permet de choisir un autre checkpoint et `WASTE_API_URL`
 de configurer l’adresse utilisée par Streamlit. Le modèle tourne sur CPU pour
@@ -100,13 +100,12 @@ verre ont été classées comme plastique. Le carton et le papier ont été conf
 Le test TrashNet a déjà été consulté et sert de comparaison sur le même jeu.
 
 Les sorties de référence se trouvent dans `results/comparison.csv`,
-`results/confusion_matrix.png` et `models/best_model.pth`. La copie locale
+`results/confusion_matrix.png`. La copie locale
 `data/entrainement_evaluation-completed.ipynb` conserve les sorties du notebook.
 
 ## Deuxième expérience — pondération et réglage fin
 
-Relancer `notebooks/entrainement_evaluation.ipynb` avec le même noyau et les
-mêmes manifestes. Le notebook compare quatre variantes sur la validation :
+La deuxième expérience a comparé quatre variantes sur la validation :
 
 1. CNN de référence, 8 époques.
 2. MobileNetV2 avec extracteur gelé, 8 époques.
@@ -120,7 +119,6 @@ Le Macro F1 de validation sélectionne la variante. La comparaison inclut la
 précision, le rappel et le F1 de la classe `trash`. Le notebook calcule ensuite
 les métriques de test pour la variante sélectionnée.
 
-Le nouveau modèle est écrit dans `models/experiment_best_model.pth`.
 Les métriques de validation, le résultat de test et la matrice de confusion
 sont écrits dans `results/experiments/`. Les fichiers de référence de la
 première expérience restent disponibles pour le rapport.
@@ -128,8 +126,7 @@ première expérience restent disponibles pour le rapport.
 ### Résultat de la deuxième expérience
 
 Le meilleur Macro F1 de validation est obtenu par **MobileNetV2 avec pondération
-et réglage fin** (86,94 %). Le modèle retenu est
-`models/experiment_best_model.pth`.
+et réglage fin** (86,94 %).
 
 | Modèle | Macro F1 validation | Exactitude test | Macro F1 test | Rappel trash test |
 | --- | ---: | ---: | ---: | ---: |
@@ -154,20 +151,16 @@ jeu de test déjà utilisé. Elle reconnaît 339 images sur 378, avec un Macro F
 test de 88,62 %. Les métriques de cette méthode sont consignées séparément
 dans `results/experiments/test_inference_metrics.csv`.
 
-## Réentraînement final
+## Résultat final et notebook unique
 
-Dans JupyterLab, ouvrir `notebooks/reentrainement_final.ipynb`, sélectionner
-**Python (Waste Classification)** et lancer **Run → Run All Cells**. Le notebook
-reprend `models/experiment_best_model.pth` et conserve les manifestes existants.
+Le notebook unique `notebooks/entrainement_evaluation.ipynb` reproduit la
+chaîne complète, du CNN de référence jusqu'aux variantes finales de MobileNetV2.
+Pour le relancer depuis JupyterLab, sélectionner **Python (Waste Classification)**
+puis **Run → Run All Cells**. La dernière cellule produit `models/best_model.pth`
+et écrit les résultats dans `results/final_retraining/`.
 
-Il compare le checkpoint actuel à deux réentraînements de huit époques :
-transformations géométriques légères, puis les mêmes transformations avec
-variations de luminosité, de contraste et de couleurs. Les deux variantes
-utilisent la perte pondérée et un taux d’apprentissage décroissant. Le Macro F1
-de validation choisit le candidat en appliquant la même moyenne sur deux
-orientations que l’API. Si le modèle de référence reste premier, il est retenu.
-
-Les sorties sont écrites dans `models/final_candidate.pth` et
-`results/final_retraining/`. Le modèle et les résultats actuellement utilisés
-par l’API restent disponibles. Le score de référence à dépasser sur le test
-TrashNet est **89,68 %** d’exactitude et **88,62 %** de Macro F1.
+La variante **geometric_color** a obtenu le meilleur Macro F1 de validation
+(90,89 %). Elle a atteint **92,06 % d’exactitude** (348/378) et **91,30 %
+de Macro F1** sur le test TrashNet avec la moyenne des prédictions sur deux
+orientations. L'API charge ce checkpoint par défaut. Pour utiliser
+l'application, il suffit de démarrer les deux services avec le modèle sauvegardé.
