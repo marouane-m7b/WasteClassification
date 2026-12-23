@@ -72,12 +72,25 @@ if section == "Accueil":
 
 elif section == "Prédiction":
     st.header("Analyser une photo")
-    uploaded = st.file_uploader(
-        "Photo ou capture d’écran", type=["jpg", "jpeg", "png", "webp"],
-        help="Sur téléphone, choisissez une photo dans votre galerie.",
-        max_upload_size=8, key="waste_image",
-        on_change=lambda: st.session_state.pop("last_auto_upload", None),
+    source = st.segmented_control(
+        "Source de l’image", ["Importer", "Prendre une photo"], default="Importer",
+        key="image_source", on_change=lambda: st.session_state.pop("last_auto_upload", None),
     )
+    if source == "Prendre une photo":
+        uploaded = st.camera_input(
+            "Webcam", key="waste_camera",
+            help="Autorisez la caméra dans le navigateur, puis prenez une photo du déchet.",
+            on_change=lambda: st.session_state.pop("last_auto_upload", None),
+        )
+        if uploaded is None:
+            st.stop()
+    else:
+        uploaded = st.file_uploader(
+            "Photo ou capture d’écran", type=["jpg", "jpeg", "png", "webp"],
+            help="Sur téléphone, choisissez une photo dans votre galerie.",
+            max_upload_size=8, key="waste_image",
+            on_change=lambda: st.session_state.pop("last_auto_upload", None),
+        )
     if uploaded is not None:
         content, name = uploaded.getvalue(), uploaded.name
     elif st.session_state.use_sample and SAMPLE.is_file():

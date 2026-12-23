@@ -180,3 +180,10 @@ affiche l’adresse IPv4 sur le PC. Dans **Prédiction**, choisissez une photo
 ou une capture JPEG, PNG ou WebP depuis la galerie. L’analyse démarre dès le
 téléversement. Si le pare-feu Windows demande l’accès, autorisez Python sur
 le réseau privé pour cette démonstration.
+
+## Prendre une photo avec la webcam du PC
+
+Dans le navigateur du PC, ouvrez http://localhost:8501, puis choisissez
+**Prédiction → Prendre une photo**. Autorisez la caméra si le navigateur
+le demande et cadrez un déchet. L’analyse démarre après la capture.
+**Importer** reste disponible pour les photos ou captures déjà enregistrées.
