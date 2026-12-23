@@ -153,3 +153,21 @@ réentraîner le modèle. Avec le même checkpoint, cette variante passe de
 jeu de test déjà utilisé. Elle reconnaît 339 images sur 378, avec un Macro F1
 test de 88,62 %. Les métriques de cette méthode sont consignées séparément
 dans `results/experiments/test_inference_metrics.csv`.
+
+## Réentraînement final
+
+Dans JupyterLab, ouvrir `notebooks/reentrainement_final.ipynb`, sélectionner
+**Python (Waste Classification)** et lancer **Run → Run All Cells**. Le notebook
+reprend `models/experiment_best_model.pth` et conserve les manifestes existants.
+
+Il compare le checkpoint actuel à deux réentraînements de huit époques :
+transformations géométriques légères, puis les mêmes transformations avec
+variations de luminosité, de contraste et de couleurs. Les deux variantes
+utilisent la perte pondérée et un taux d’apprentissage décroissant. Le Macro F1
+de validation choisit le candidat en appliquant la même moyenne sur deux
+orientations que l’API. Si le modèle de référence reste premier, il est retenu.
+
+Les sorties sont écrites dans `models/final_candidate.pth` et
+`results/final_retraining/`. Le modèle et les résultats actuellement utilisés
+par l’API restent disponibles. Le score de référence à dépasser sur le test
+TrashNet est **89,68 %** d’exactitude et **88,62 %** de Macro F1.
