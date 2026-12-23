@@ -72,8 +72,12 @@ if section == "Accueil":
 
 elif section == "Prédiction":
     st.header("Analyser une photo")
-    uploaded = st.file_uploader("Image JPEG, PNG ou WebP", type=["jpg", "jpeg", "png", "webp"],
-                               max_upload_size=8, key="waste_image")
+    uploaded = st.file_uploader(
+        "Photo ou capture d’écran", type=["jpg", "jpeg", "png", "webp"],
+        help="Sur téléphone, choisissez une photo dans votre galerie.",
+        max_upload_size=8, key="waste_image",
+        on_change=lambda: st.session_state.pop("last_auto_upload", None),
+    )
     if uploaded is not None:
         content, name = uploaded.getvalue(), uploaded.name
     elif st.session_state.use_sample and SAMPLE.is_file():
@@ -93,7 +97,11 @@ elif section == "Prédiction":
         st.stop()
 
     content_id = hashlib.sha256(content).hexdigest()
-    if st.button("Lancer l’analyse", type="primary", key="predict"):
+    manual_prediction = st.button("Lancer l’analyse", type="primary", key="predict")
+    auto_prediction = uploaded is not None and st.session_state.get("last_auto_upload") != content_id
+    if auto_prediction:
+        st.session_state["last_auto_upload"] = content_id
+    if manual_prediction or auto_prediction:
         with st.spinner("Analyse de la photo…"):
             result = fetch("/predict", files={"file": (name, content)})
         if result is not None:

@@ -164,3 +164,19 @@ La variante **geometric_color** a obtenu le meilleur Macro F1 de validation
 de Macro F1** sur le test TrashNet avec la moyenne des prédictions sur deux
 orientations. L'API charge ce checkpoint par défaut. Pour utiliser
 l'application, il suffit de démarrer les deux services avec le modèle sauvegardé.
+
+## Tester depuis un téléphone sur le même réseau
+
+Gardez FastAPI en marche sur le PC. Dans Git Bash, depuis le dossier du projet,
+redémarrez Streamlit en l’écoutant sur le réseau local :
+
+```bash
+./.venv/Scripts/python.exe -m streamlit run interface/main.py --server.address 0.0.0.0
+```
+
+Connectez le téléphone au même réseau que le PC et ouvrez
+`http://ADRESSE_IPV4_DU_PC:8501` dans son navigateur. La commande `ipconfig`
+affiche l’adresse IPv4 sur le PC. Dans **Prédiction**, choisissez une photo
+ou une capture JPEG, PNG ou WebP depuis la galerie. L’analyse démarre dès le
+téléversement. Si le pare-feu Windows demande l’accès, autorisez Python sur
+le réseau privé pour cette démonstration.
