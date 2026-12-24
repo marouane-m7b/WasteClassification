@@ -187,3 +187,12 @@ Dans le navigateur du PC, ouvrez http://localhost:8501, puis choisissez
 **Prédiction → Prendre une photo**. Autorisez la caméra si le navigateur
 le demande et cadrez un déchet. L’analyse démarre après la capture.
 **Importer** reste disponible pour les photos ou captures déjà enregistrées.
+
+### Résultats incertains
+
+L’interface affiche **Incertaine** si le premier score est inférieur à 50 %
+ou si l’écart avec le deuxième est inférieur à 10 points de pourcentage.
+Ces seuils sont des règles d’affichage, pas une estimation calibrée de la
+fiabilité. Le graphique garde les probabilités du modèle. Papier et carton
+sont deux classes distinctes. Les briques alimentaires ne constituent pas
+une classe dédiée dans le modèle.

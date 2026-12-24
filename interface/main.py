@@ -35,6 +35,12 @@ def fetch(path, **kwargs):
     return None
 
 
+def is_uncertain(result):
+    best, runner_up = result["top_3"][:2]
+    margin = best["probability"] - runner_up["probability"]
+    return best["probability"] < 0.50 or margin < 0.10
+
+
 def csv_history(history):
     stream = StringIO()
     writer = csv.writer(stream)
@@ -127,11 +133,18 @@ elif section == "Prédiction":
         label = LABELS[result["predicted_class"]]
         st.header("Résultats")
         category, confidence, latency = st.columns(3)
-        category.metric("Catégorie", label)
+        uncertain = is_uncertain(result)
+        category.metric("Catégorie", "Incertaine" if uncertain else label)
         confidence.metric("Confiance", f'{result["confidence"]:.1%}')
         latency.metric("Temps API", f'{result["processing_ms"]:.1f} ms')
-        st.write(f"Le modèle suggère la catégorie **{label.lower()}**.")
-        st.caption("Vérifiez la consigne de tri pour ce matériau auprès de votre commune.")
+        if uncertain:
+            runner_up = LABELS[result["top_3"][1]["class"]]
+            st.warning(f"Résultat incertain. Les principales hypothèses sont {label.lower()} et {runner_up.lower()}.")
+        else:
+            st.write(f"Le modèle suggère la catégorie **{label.lower()}**.")
+            st.caption("Vérifiez la consigne de tri pour ce matériau auprès de votre commune.")
+        if result["predicted_class"] in {"paper", "cardboard"}:
+            st.caption("Les briques alimentaires ne constituent pas une catégorie du modèle.")
         st.write("**Les trois catégories les plus probables**")
         for item in result["top_3"]:
             st.write(f'{LABELS[item["class"]]} · {item["probability"]:.1%}')
@@ -161,7 +174,10 @@ elif section == "Historique":
             result = item["result"]
             with st.container(border=True):
                 st.text(item["name"])
-                st.write(f'{LABELS[result["predicted_class"]]} · confiance {result["confidence"]:.1%}')
+                label = LABELS[result["predicted_class"]]
+                if is_uncertain(result):
+                    label = f"Incertaine · première hypothèse : {label}"
+                st.write(f'{label} · confiance {result["confidence"]:.1%}')
                 st.caption(item["date"] + (f' · {item["feedback"]}' if item["feedback"] else ""))
         st.download_button("Exporter le CSV", csv_history(history), "predictions.csv", "text/csv", key="csv")
 
