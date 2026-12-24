@@ -196,3 +196,19 @@ Ces seuils sont des règles d’affichage, pas une estimation calibrée de la
 fiabilité. Le graphique garde les probabilités du modèle. Papier et carton
 sont deux classes distinctes. Les briques alimentaires ne constituent pas
 une classe dédiée dans le modèle.
+
+![Prédiction plastique](docs/captures/prediction-plastique.png)
+
+![Prédiction carton](docs/captures/prediction-carton.png)
+
+![Prédiction métal](docs/captures/prediction-metal.png)
+
+![Prédiction verre](docs/captures/prediction-verre.png)
+
+![Prédiction papier](docs/captures/prediction-papier.png)
+
+![Swagger : contrôle de disponibilité](docs/captures/swagger-health.png)
+
+![Swagger : métadonnées du modèle intermédiaire](docs/captures/swagger-model-info.png)
+
+![Swagger : réponse de prédiction](docs/captures/swagger-predict.png)

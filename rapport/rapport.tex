@@ -1,0 +1,296 @@
+\documentclass[12pt,a4paper]{report}
+
+% ---------- Packages ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- Couleurs ----------
+\definecolor{ensetblue}{RGB}{0,70,140}
+\definecolor{codebg}{RGB}{245,245,245}
+\definecolor{codegreen}{RGB}{0,120,60}
+
+% ---------- Titres ----------
+\titleformat{\chapter}[hang]{\bfseries\Huge\color{ensetblue}}{\thechapter.}{15pt}{}
+\titlespacing*{\chapter}{0pt}{-20pt}{25pt}
+\titleformat{\section}{\bfseries\Large\color{ensetblue}}{\thesection}{10pt}{}
+\titleformat{\subsection}{\bfseries\large\color{ensetblue}}{\thesubsection}{10pt}{}
+
+% ---------- En-tete / pied de page ----------
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Deep Learning -- Classification des déchets}
+\rhead{\small Master SDIA -- ENSET Mohammedia}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------- Code ----------
+\lstdefinestyle{sh}{
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\small,
+  commentstyle=\color{codegreen},
+  breaklines=true,
+  breakatwhitespace=false,
+  frame=single,
+  rulecolor=\color{ensetblue},
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  xleftmargin=0.5em,
+  xrightmargin=0.5em,
+  aboveskip=1em,
+  belowskip=1em
+}
+\lstset{style=sh}
+
+% ---------- Macro figure : \fig{fichier}{legende}{label} ----------
+\newcommand{\fig}[3]{%
+  \begin{figure}[H]
+    \centering
+    \fcolorbox{gray}{white}{\includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{#1}}
+    \caption{#2}
+    \label{#3}
+  \end{figure}
+}
+\captionsetup{font=small,labelfont=bf}
+
+\setlength{\headheight}{15pt}
+\graphicspath{{../docs/captures/}{../results/final_retraining/}}
+\begin{document}
+
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+  \centering
+  \vspace*{0.5cm}
+  \includegraphics[width=0.45\textwidth]{enset.png}\\[1.5cm]
+  {\Large\bfseries Master SDIA\par}
+  {\large ENSET Mohammedia\par}
+  \vspace{1.5cm}
+  \rule{\textwidth}{1.5pt}\\[0.6cm]
+  {\Huge\bfseries\color{ensetblue} Rapport de projet intégrateur\par}
+  \vspace{0.4cm}
+  {\LARGE\bfseries Classification des déchets par Deep Learning\par}
+  \rule{\textwidth}{1.5pt}\\[1.5cm]
+  {\Large Module\\[0.2cm]\textbf{Fondements du Deep Learning et du Machine Learning}\par}
+  \vspace{1.7cm}
+  \noindent
+  \begin{minipage}[t]{0.52\textwidth}
+    \raggedright\large
+    \textbf{Réalisé par}\\[0.2cm]
+    Abderahim Farahi\\
+    Marouane Mahboub
+  \end{minipage}%
+  \begin{minipage}[t]{0.48\textwidth}
+    \raggedleft\large
+    \textbf{Encadré par}\\[0.2cm]
+    Pr. Asmae Ouhmida
+  \end{minipage}
+  \vfill
+  {\large Décembre 2026}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+\tableofcontents
+\listoffigures
+
+\chapter{Contexte et objectifs}
+\section{Problème traité}
+À partir d'une photographie, l'application estime à quelle catégorie appartient
+le déchet visible. Le prototype couvre six classes visuelles : carton, verre,
+métal, papier, plastique et autres déchets. Il vise les utilisateurs qui
+souhaitent obtenir une indication avant de consulter les consignes de tri de
+leur commune. Une photo cadrée sur un seul objet constitue l'entrée prévue.
+
+\section{Objectifs du projet}
+Le travail associe deux objectifs. Le premier est expérimental : mesurer ce que
+gagne un modèle préentraîné par rapport à un petit CNN entraîné à partir de
+zéro, puis examiner l'effet du réglage fin et de l'augmentation des données.
+Le second est applicatif : rendre la prédiction accessible dans une interface
+graphique et rendre visibles les scores, les cas incertains et les erreurs
+d'entrée.
+
+\section{Déroulement d'une analyse}
+L'utilisateur importe une photo ou la prend avec la webcam. Streamlit la
+transmet à FastAPI. Le serveur normalise l'image, applique le modèle et
+renvoie les six scores en JSON. L'interface affiche la catégorie proposée ou
+une indication d'incertitude, les principaux scores et le temps de traitement.
+Ce temps est mesuré côté API et caractérise la requête affichée.
+
+\chapter{Données et prétraitement}
+\section{Jeu de données TrashNet}
+Le dépôt TrashNet de Gary Thung et Mindy Yang contient 2\,527 images originales.
+Les objets y ont été photographiés principalement sur un fond blanc
+\cite{trashnet}. Après déduplication par contenu et exclusion des images
+identiques portant des étiquettes contradictoires, 2\,521 images ont été
+retenues. Les manifestes stratifiés sont produits avec la graine 42.
+
+\begin{center}
+\begin{tabular}{lrrl}
+\toprule
+Ensemble & Images & Part & Utilisation\\
+\midrule
+Entraînement & 1\,765 & 70,0\,\% & Mise à jour des paramètres\\
+Validation & 378 & 15,0\,\% & Choix du checkpoint et de la variante\\
+Test & 378 & 15,0\,\% & Comparaison finale\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La classe « autres déchets » est moins représentée. Elle compte 21 exemples
+dans le test, contre 89 pour le papier. Une mesure globale peut donc masquer
+des écarts entre classes, d'où l'utilisation du Macro F1 et des métriques par
+classe.
+
+\section{Transformation des images}
+Le prétraitement ImageNet utilisé par MobileNetV2 convertit les images en RGB,
+redimensionne le petit côté à 232 pixels, effectue un recadrage central
+de \(224\times224\) pixels, puis normalise les canaux. L'API réutilise la
+même transformation. Les variations aléatoires de géométrie et de couleurs
+sont réservées à l'entraînement. Les ensembles de validation et de test
+partagent le prétraitement déterministe.
+
+\chapter{Modèles et entraînement}
+\section{Du CNN à MobileNetV2}
+Le CNN de référence comporte trois blocs convolutifs, suivis d'une moyenne
+spatiale adaptative et d'une sortie à six classes. MobileNetV2 apporte un
+extracteur initialisé à partir d'ImageNet \cite{mobilenet}. Dans la première
+version, l'extracteur est gelé et seule la tête de classification est entraînée
+sur TrashNet.
+
+La variante pondérée augmente la contribution des classes rares. Pour chaque
+classe, le poids est proportionnel à l'inverse de la racine carrée de son
+effectif d'entraînement. Un réglage fin ouvre ensuite les derniers blocs de
+MobileNetV2 et sa projection finale. Les couches de normalisation par lots
+restent gelées.
+
+\section{Expérience finale}
+À partir du checkpoint réglé finement, deux variantes sont entraînées pendant
+huit époques sur le même ensemble. La première applique des transformations
+géométriques légères. La seconde y ajoute des variations de luminosité,
+contraste, saturation et teinte. Le taux d'apprentissage décroît suivant un
+calendrier cosinus.
+
+Pour l'inférence finale, on moyenne les probabilités de l'image et de son
+reflet horizontal. Le Macro F1 de validation sélectionne la variante.
+L'évaluation finale rapporte l'exactitude et le Macro F1 sur le test TrashNet
+déjà utilisé dans les expériences antérieures. Le notebook unique reproduit
+la chaîne d'entraînement. Les poids retenus sont fournis dans
+\texttt{models/best\_model.pth}.
+
+\chapter{Architecture et API}
+\section{Chaîne applicative}
+\begin{center}
+\colorbox{codebg}{\parbox{0.90\textwidth}{\centering
+  \vspace{0.35em}\textbf{Image} \(\rightarrow\) \textbf{Streamlit}
+  \(\rightarrow\) \textbf{FastAPI} \(\rightarrow\) \textbf{MobileNetV2}
+  \(\rightarrow\) \textbf{Résultat JSON}\vspace{0.35em}}}
+\end{center}
+FastAPI charge le checkpoint une seule fois au démarrage et effectue
+l'inférence sur CPU. Le service est accessible localement. Streamlit envoie
+l'image dans le champ \texttt{file} d'une requête multipart. Le prétraitement
+est partagé entre les trois formats acceptés : JPEG, PNG et WebP.
+
+\begin{center}
+\begin{tabular}{lp{9.3cm}}
+\toprule
+Route & Fonction\\
+\midrule
+\texttt{GET /health} & Vérifie que le service fonctionne.\\
+\texttt{GET /model-info} & Présente l'architecture, les classes, les métriques et les limites.\\
+\texttt{POST /predict} & Retourne la classe, le top 3, la distribution complète et la durée.\\
+\bottomrule
+\end{tabular}
+\end{center}
+Les fichiers vides ou illisibles sont refusés avec le statut HTTP 422.
+Un envoi de plus de 8 Mio reçoit le statut 413. La définition
+des routes et les requêtes de test sont disponibles dans Swagger.
+\fig{swagger-predict.png}{Réponse HTTP 200 observée dans Swagger pour un exemple classé plastique. Cette capture illustre le format de la réponse.}{fig:api}
+
+\chapter{Interface utilisateur}
+\section{Prédiction et interprétation}
+La page de prédiction affiche l'image et les résultats côte à côte. Elle
+accepte une photo importée ou une capture de la webcam. Le graphique et le
+classement des trois premières catégories permettent de lire la décision
+au-delà du score principal. L'historique, le retour correct ou incorrect et
+l'export CSV complètent le parcours. L'historique s'applique à la session en
+cours et le CSV contient les métadonnées, sans les fichiers image.
+
+\fig{prediction-plastique.png}{Exemple d'interface : bidon classé plastique, avec un score affiché de 94,4\,\% et un temps API de 36,4 ms pour cette requête.}{fig:interface}
+
+\section{Affichage des cas incertains}
+L'interface indique « Incertaine » lorsque le meilleur score est inférieur à
+50\,\% ou que l'écart entre les deux premiers est inférieur à 10 points de
+pourcentage. Les scores restent consultables. Ce seuil de présentation
+ne constitue pas une calibration des probabilités.
+
+\chapter{Tests et résultats}
+\section{Comparaison sur le test TrashNet}
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Modèle ou méthode d'inférence & Exactitude & Macro F1\\
+\midrule
+CNN de référence & 59,52\,\% & 51,38\,\%\\
+MobileNetV2, extracteur gelé & 87,04\,\% & 84,23\,\%\\
+MobileNetV2 pondéré et affiné & 88,36\,\% & 86,91\,\%\\
+Même checkpoint, deux orientations & 89,68\,\% & 88,62\,\%\\
+\textbf{Variante finale, deux orientations} & \textbf{92,06\,\%} & \textbf{91,30\,\%}\\
+\bottomrule
+\end{tabular}
+\end{center}
+La variante géométrie et couleur obtient 90,89\,\% de Macro F1 en validation,
+contre 90,47\,\% pour la géométrie seule. Elle classe correctement 348 des
+378 images de test. Elle retrouve 17 des 21 images de la classe « autres
+déchets », contre 11 pour le premier MobileNetV2.
+
+{\setlength{\intextsep}{4pt}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\textwidth]{confusion_matrix.png}
+  \caption{Matrice de confusion de la variante finale sur les 378 images de test.}
+  \label{fig:matrix}
+\end{figure}
+}
+
+\chapter{Vérification et limites}
+\section{Tests logiciels et démonstration}
+Les tests de l'API couvrent les routes de contrôle, le contrat de réponse
+d'une prédiction, les fichiers invalides et les envois trop volumineux.
+Le contrôle de bout en bout vérifie qu'une image transmise depuis Streamlit
+arrive à FastAPI et que la réponse alimente les résultats. Les captures
+d'interface documentent des essais ponctuels, tandis que les pourcentages
+d'exactitude sont calculés sur les 378 images du test TrashNet.
+
+\fig{prediction-verre.png}{Exemple de démonstration avec plusieurs bouteilles. Le verre arrive en tête à 68,3\,\% et le plastique à 31,7\,\%.}{fig:verre}
+
+\section{Limites et perspectives}
+Le fond blanc dominant de TrashNet diffère de nombreuses scènes réelles.
+L'application prédit une classe par image, même si la scène contient plusieurs
+objets. Le verre et le plastique peuvent se ressembler, comme dans la
+figure~\ref{fig:verre}. Les emballages composites, dont les briques alimentaires,
+ne disposent pas d'une classe dédiée. Une prochaine évaluation pourrait
+utiliser un corpus indépendant de photos de téléphone annotées, puis mesurer
+les erreurs selon l'éclairage, le cadrage et la matière.
+
+\begin{thebibliography}{9}
+\bibitem{trashnet}
+G. Thung et M. Yang, \emph{TrashNet}.
+\url{https://github.com/garythung/trashnet}.
+\bibitem{mobilenet}
+M. Sandler, A. Howard, M. Zhu, A. Zhmoginov et L.-C. Chen,
+\emph{MobileNetV2: Inverted Residuals and Linear Bottlenecks}, CVPR, 2018.
+\url{https://arxiv.org/abs/1801.04381}.
+\end{thebibliography}
+
+\end{document}
