@@ -57,7 +57,7 @@ const image=(key,x,y,w,h)=>'<image href="'+assets[key]+'" x="'+x+'" y="'+y+'" wi
 const row=(x,y,lines)=>lines.map((t,i)=>txt(x,y+i*36,t,'small','start')).join('');
 const heading=t=>txt(70,90,t,'cover-title','start');
 function cover(){
- return image('logo',877,20,190,80)+
+ return image('logo',850,12,225,125)+
  txt(76,94,'Projet 5','cover-meta','start')+
  txt(76,131,'Fondements du Deep Learning et du Machine Learning','cover-subtitle','start')+
  txt(72,235,'Classification de déchets','cover-title','start')+
