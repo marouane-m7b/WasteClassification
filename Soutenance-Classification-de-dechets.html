@@ -125,13 +125,7 @@ function results(){
  txt(74,465,'Meilleur Macro F1 de validation : 90,89 %.','small','start');
 }
 function demo(){
- return heading('Démonstration du parcours')+
- image('swagger',565,120,525,350)+
- txt(74,177,'1. Ouvrir la page Prédiction','label','start')+
- txt(74,244,'2. Importer une photo ou utiliser la webcam','small','start')+
- txt(74,311,'3. Lire la catégorie et les scores','small','start')+
- txt(74,378,'4. Essayer un fichier invalide','small','start')+
- txt(74,446,'Code 422 pour un fichier illisible.','small','start');
+ return heading('Démonstration');
 }
 function conclusion(){
  return heading('Limites et perspectives')+
@@ -152,7 +146,7 @@ const scenes=[
  ['Architecture','Architecture de l’application','Streamlit, FastAPI et MobileNetV2.',architecture],
  ['Interface','Interface de prédiction','La photo apparaît à côté des résultats.',ui],
  ['Résultats','Résultats sur les 378 images de test','Exactitude de 92,06 % et Macro F1 de 91,30 %.',results],
- ['Démonstration','Démonstration du parcours','Photo, prédiction et gestion du fichier invalide.',demo],
+ ['Démonstration','Démonstration','',demo],
  ['Limites','Limites et perspectives','Les conditions de prise de vue et les objets composites limitent le modèle.',conclusion]
 ];
 const notes=[
