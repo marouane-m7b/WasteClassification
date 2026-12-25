@@ -18,6 +18,16 @@ LABELS = {
 }
 
 
+SORTING_GUIDANCE = {
+    "cardboard": "Collecte des papiers et cartons, si le carton est propre et sec.",
+    "glass": "Collecte du verre pour les bouteilles et bocaux en verre.",
+    "metal": "Collecte des emballages recyclables pour les canettes et boîtes métalliques.",
+    "paper": "Collecte des papiers et cartons, si le papier est propre et sec.",
+    "plastic": "Consultez les consignes de collecte des emballages plastiques.",
+    "trash": "Identifiez le déchet avant de choisir une collecte ou un point de dépôt.",
+}
+
+
 def fetch(path, **kwargs):
     method = requests.post if "files" in kwargs else requests.get
     try:
@@ -146,7 +156,9 @@ elif section == "Prédiction":
                 st.warning(f"Résultat incertain. Les principales hypothèses sont {label.lower()} et {runner_up.lower()}.")
             else:
                 st.write(f"Le modèle suggère la catégorie **{label.lower()}**.")
-                st.caption("Vérifiez la consigne de tri pour ce matériau auprès de votre commune.")
+                guidance = SORTING_GUIDANCE[result["predicted_class"]]
+                st.write(f"**Tri suggéré** · {guidance}")
+                st.caption("Les consignes de collecte varient selon la commune.")
             if result["predicted_class"] in {"paper", "cardboard"}:
                 st.caption("Les briques alimentaires ne constituent pas une catégorie du modèle.")
             st.write("**Les trois catégories les plus probables**")
